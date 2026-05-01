@@ -1,0 +1,99 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Tasks completed (5m)",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum(increase(mpaas_tasks_completed_total[5m]))", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] } } },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "graphMode": "area" },
+      "datasource": { "type": "prometheus", "uid": "mpaas-prom" }
+    },
+    {
+      "type": "stat",
+      "title": "Tasks failed (5m)",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "targets": [
+        { "expr": "sum(increase(mpaas_tasks_failed_total[5m]))", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] } } },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "graphMode": "area" },
+      "datasource": { "type": "prometheus", "uid": "mpaas-prom" }
+    },
+    {
+      "type": "stat",
+      "title": "Active tasks",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "sum(mpaas_active_tasks)", "refId": "A" }
+      ],
+      "datasource": { "type": "prometheus", "uid": "mpaas-prom" }
+    },
+    {
+      "type": "stat",
+      "title": "Uploads (5m)",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "targets": [
+        { "expr": "sum(increase(mpaas_uploads_total[5m]))", "refId": "A" }
+      ],
+      "datasource": { "type": "prometheus", "uid": "mpaas-prom" }
+    },
+    {
+      "type": "timeseries",
+      "title": "Task throughput by queue (per minute)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "targets": [
+        { "expr": "sum by (queue) (rate(mpaas_tasks_completed_total[1m])) * 60", "legendFormat": "{{queue}} success", "refId": "A" },
+        { "expr": "sum by (queue) (rate(mpaas_tasks_failed_total[1m])) * 60", "legendFormat": "{{queue}} failed", "refId": "B" }
+      ],
+      "datasource": { "type": "prometheus", "uid": "mpaas-prom" }
+    },
+    {
+      "type": "timeseries",
+      "title": "Task duration p50 / p95 (s)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "targets": [
+        { "expr": "histogram_quantile(0.5,  sum by (le, queue) (rate(mpaas_task_duration_seconds_bucket[5m])))", "legendFormat": "p50 {{queue}}", "refId": "A" },
+        { "expr": "histogram_quantile(0.95, sum by (le, queue) (rate(mpaas_task_duration_seconds_bucket[5m])))", "legendFormat": "p95 {{queue}}", "refId": "B" }
+      ],
+      "datasource": { "type": "prometheus", "uid": "mpaas-prom" }
+    },
+    {
+      "type": "timeseries",
+      "title": "RabbitMQ queue depth",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 13 },
+      "targets": [
+        { "expr": "rabbitmq_queue_messages_ready{queue=~\"high_priority|bulk\"}", "legendFormat": "{{queue}} ready", "refId": "A" },
+        { "expr": "rabbitmq_queue_messages_unacknowledged{queue=~\"high_priority|bulk\"}", "legendFormat": "{{queue}} unacked", "refId": "B" }
+      ],
+      "datasource": { "type": "prometheus", "uid": "mpaas-prom" }
+    },
+    {
+      "type": "timeseries",
+      "title": "HTTP request rate by status",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 13 },
+      "targets": [
+        { "expr": "sum by (status) (rate(http_requests_total[1m]))", "legendFormat": "{{status}}", "refId": "A" }
+      ],
+      "datasource": { "type": "prometheus", "uid": "mpaas-prom" }
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "tags": ["mpaas"],
+  "templating": { "list": [] },
+  "time": { "from": "now-30m", "to": "now" },
+  "timezone": "",
+  "title": "MPaaS — Task Orchestrator",
+  "uid": "mpaas-main",
+  "version": 1,
+  "weekStart": ""
+}
